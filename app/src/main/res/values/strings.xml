@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Neon Rider</string>
+    <string name="tagline">2D NEON STUNT ARCADE</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_in_subtitle">Sync your bikes, 50-level career progress, and high scores</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="play_now">PLAY</string>
+    <string name="garage">GARAGE</string>
+    <string name="worlds">WORLDS</string>
+    <string name="daily_rewards">DAILY</string>
+    <string name="achievements">TROPHIES</string>
+    <string name="settings">SETTINGS</string>
+    <string name="mode_career">CAREER</string>
+    <string name="mode_endless">ENDLESS</string>
+    <string name="mode_time_trial">TIME TRIAL</string>
+    <string name="mode_stunt">STUNT CHALLENGE</string>
+    <string name="paused">PAUSED</string>
+    <string name="resume">RESUME</string>
+    <string name="restart">RESTART</string>
+    <string name="exit_menu">MAIN MENU</string>
+</resources>
