@@ -1,0 +1,164 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Core player progression, currencies, statistics, settings, and daily reward state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Player display name." },
+        "coins": { "type": "integer", "description": "Total coins balance." },
+        "diamonds": { "type": "integer", "description": "Total diamonds balance." },
+        "selectedBikeId": { "type": "string", "description": "Currently equipped motorcycle ID." },
+        "selectedSkinId": { "type": "string", "description": "Currently equipped neon skin ID." },
+        "bestEndlessDistance": { "type": "integer", "description": "Best distance in Endless mode (meters)." },
+        "bestEndlessScore": { "type": "integer", "description": "Highest score in Endless mode." },
+        "totalFlips": { "type": "integer", "description": "Lifetime completed flips." },
+        "totalPerfectLandings": { "type": "integer", "description": "Lifetime perfect landings." },
+        "totalDistanceMeters": { "type": "integer", "description": "Lifetime distance ridden in meters." },
+        "totalCrashes": { "type": "integer", "description": "Lifetime crashes." },
+        "totalRuns": { "type": "integer", "description": "Lifetime runs started." },
+        "dailyRewardStreak": { "type": "integer", "description": "Current daily reward streak count." },
+        "lastDailyClaimEpochDay": { "type": "integer", "description": "UTC epoch day of last daily reward claim." },
+        "soundEnabled": { "type": "boolean", "description": "Whether sound effects are enabled." },
+        "musicEnabled": { "type": "boolean", "description": "Whether synthwave background music is enabled." },
+        "controlLayout": {
+          "type": "string",
+          "enum": ["SPLIT", "BUTTONS", "INVERTED"],
+          "description": "Selected touch control layout mode."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "coins",
+        "diamonds",
+        "selectedBikeId",
+        "selectedSkinId",
+        "bestEndlessDistance",
+        "bestEndlessScore",
+        "totalFlips",
+        "totalPerfectLandings",
+        "totalDistanceMeters",
+        "totalCrashes",
+        "totalRuns",
+        "dailyRewardStreak",
+        "lastDailyClaimEpochDay",
+        "soundEnabled",
+        "musicEnabled",
+        "controlLayout",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BikeProgress": {
+      "title": "BikeProgress",
+      "description": "Unlock state, upgrade levels, and neon skin for a specific motorcycle.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "bikeId": { "type": "string", "description": "Motorcycle identifier." },
+        "unlocked": { "type": "boolean", "description": "Whether the motorcycle is unlocked." },
+        "speedLevel": { "type": "integer", "description": "Max speed upgrade level (0..5)." },
+        "accelLevel": { "type": "integer", "description": "Acceleration upgrade level (0..5)." },
+        "rotationLevel": { "type": "integer", "description": "Rotation upgrade level (0..5)." },
+        "stabilityLevel": { "type": "integer", "description": "Stability upgrade level (0..5)." },
+        "selectedSkin": { "type": "string", "description": "Neon skin color identifier for this bike." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "bikeId",
+        "unlocked",
+        "speedLevel",
+        "accelLevel",
+        "rotationLevel",
+        "stabilityLevel",
+        "selectedSkin",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LevelProgress": {
+      "title": "LevelProgress",
+      "description": "Completion, stars, best time, and best score for a single Career or Time Trial level.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "levelId": { "type": "string", "description": "Level identifier." },
+        "worldIndex": { "type": "integer", "description": "World index (1..5)." },
+        "levelNumber": { "type": "integer", "description": "Global level number (1..50)." },
+        "completed": { "type": "boolean", "description": "Whether the level has been completed." },
+        "stars": { "type": "integer", "description": "Best stars earned (0..3)." },
+        "bestTimeMs": { "type": "integer", "description": "Best completion time in milliseconds." },
+        "bestScore": { "type": "integer", "description": "Best score achieved on this level." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "levelId",
+        "worldIndex",
+        "levelNumber",
+        "completed",
+        "stars",
+        "bestTimeMs",
+        "bestScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AchievementProgress": {
+      "title": "AchievementProgress",
+      "description": "Achievement unlock, progress count, and reward claim status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "achievementId": { "type": "string", "description": "Achievement identifier." },
+        "unlocked": { "type": "boolean", "description": "Whether the achievement criteria were met." },
+        "claimed": { "type": "boolean", "description": "Whether the achievement reward was claimed." },
+        "progress": { "type": "integer", "description": "Current progress value toward achievement target." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "achievementId",
+        "unlocked",
+        "claimed",
+        "progress",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Player profile document storing currencies, settings, stats, and equipped gear."
+    },
+    "/users/{userId}/bikes/{bikeId}": {
+      "schema": { "$ref": "#/entities/BikeProgress" },
+      "description": "Per-motorcycle unlock, upgrades, and skin state."
+    },
+    "/users/{userId}/levels/{levelId}": {
+      "schema": { "$ref": "#/entities/LevelProgress" },
+      "description": "Per-level completion status, star rating, best time, and best score."
+    },
+    "/users/{userId}/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/AchievementProgress" },
+      "description": "Per-achievement unlock and reward claim state."
+    }
+  }
+}

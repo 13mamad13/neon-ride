@@ -1,0 +1,229 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidControlLayout(layout) {
+      return layout in ['SPLIT', 'BUTTONS', 'INVERTED'];
+    }
+
+    function isValidPlayerProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50 &&
+             data.coins is int && data.coins >= 0 && data.coins <= 100000000 &&
+             data.diamonds is int && data.diamonds >= 0 && data.diamonds <= 10000000 &&
+             data.selectedBikeId is string && isValidId(data.selectedBikeId) &&
+             data.selectedSkinId is string && isValidId(data.selectedSkinId) &&
+             data.bestEndlessDistance is int && data.bestEndlessDistance >= 0 && data.bestEndlessDistance <= 10000000 &&
+             data.bestEndlessScore is int && data.bestEndlessScore >= 0 && data.bestEndlessScore <= 1000000000 &&
+             data.totalFlips is int && data.totalFlips >= 0 && data.totalFlips <= 100000000 &&
+             data.totalPerfectLandings is int && data.totalPerfectLandings >= 0 && data.totalPerfectLandings <= 100000000 &&
+             data.totalDistanceMeters is int && data.totalDistanceMeters >= 0 && data.totalDistanceMeters <= 1000000000 &&
+             data.totalCrashes is int && data.totalCrashes >= 0 && data.totalCrashes <= 100000000 &&
+             data.totalRuns is int && data.totalRuns >= 0 && data.totalRuns <= 100000000 &&
+             data.dailyRewardStreak is int && data.dailyRewardStreak >= 0 && data.dailyRewardStreak <= 3650 &&
+             data.lastDailyClaimEpochDay is int && data.lastDailyClaimEpochDay >= 0 && data.lastDailyClaimEpochDay <= 100000 &&
+             data.soundEnabled is bool &&
+             data.musicEnabled is bool &&
+             data.controlLayout is string && isValidControlLayout(data.controlLayout);
+    }
+
+    function isValidBikeProgress(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.bikeId is string && isValidId(data.bikeId) &&
+             data.unlocked is bool &&
+             data.speedLevel is int && data.speedLevel >= 0 && data.speedLevel <= 5 &&
+             data.accelLevel is int && data.accelLevel >= 0 && data.accelLevel <= 5 &&
+             data.rotationLevel is int && data.rotationLevel >= 0 && data.rotationLevel <= 5 &&
+             data.stabilityLevel is int && data.stabilityLevel >= 0 && data.stabilityLevel <= 5 &&
+             data.selectedSkin is string && isValidId(data.selectedSkin);
+    }
+
+    function isValidLevelProgress(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.levelId is string && isValidId(data.levelId) &&
+             data.worldIndex is int && data.worldIndex >= 1 && data.worldIndex <= 5 &&
+             data.levelNumber is int && data.levelNumber >= 1 && data.levelNumber <= 50 &&
+             data.completed is bool &&
+             data.stars is int && data.stars >= 0 && data.stars <= 3 &&
+             data.bestTimeMs is int && data.bestTimeMs >= 0 && data.bestTimeMs <= 36000000 &&
+             data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 100000000;
+    }
+
+    function isValidAchievementProgress(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.achievementId is string && isValidId(data.achievementId) &&
+             data.unlocked is bool &&
+             data.claimed is bool &&
+             data.progress is int && data.progress >= 0 && data.progress <= 1000000000;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'coins', 'diamonds',
+                         'selectedBikeId', 'selectedSkinId', 'bestEndlessDistance', 'bestEndlessScore',
+                         'totalFlips', 'totalPerfectLandings', 'totalDistanceMeters',
+                         'totalCrashes', 'totalRuns', 'dailyRewardStreak', 'lastDailyClaimEpochDay',
+                         'soundEnabled', 'musicEnabled', 'controlLayout', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'coins', 'diamonds',
+                         'selectedBikeId', 'selectedSkinId', 'bestEndlessDistance', 'bestEndlessScore',
+                         'totalFlips', 'totalPerfectLandings', 'totalDistanceMeters',
+                         'totalCrashes', 'totalRuns', 'dailyRewardStreak', 'lastDailyClaimEpochDay',
+                         'soundEnabled', 'musicEnabled', 'controlLayout', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidPlayerProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidPlayerProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'coins', 'diamonds',
+                         'selectedBikeId', 'selectedSkinId', 'bestEndlessDistance', 'bestEndlessScore',
+                         'totalFlips', 'totalPerfectLandings', 'totalDistanceMeters',
+                         'totalCrashes', 'totalRuns', 'dailyRewardStreak', 'lastDailyClaimEpochDay',
+                         'soundEnabled', 'musicEnabled', 'controlLayout', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /bikes/{bikeId} {
+        allow get: if isOwner(userId) && isValidId(bikeId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(bikeId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().bikeId == bikeId &&
+                         incoming().keys().hasAll([
+                           'userId', 'bikeId', 'unlocked', 'speedLevel', 'accelLevel',
+                           'rotationLevel', 'stabilityLevel', 'selectedSkin', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'bikeId', 'unlocked', 'speedLevel', 'accelLevel',
+                           'rotationLevel', 'stabilityLevel', 'selectedSkin', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidBikeProgress(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(bikeId) &&
+                         isValidBikeProgress(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().bikeId == existing().bikeId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'unlocked', 'speedLevel', 'accelLevel',
+                           'rotationLevel', 'stabilityLevel', 'selectedSkin', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(bikeId);
+      }
+
+      match /levels/{levelId} {
+        allow get: if isOwner(userId) && isValidId(levelId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(levelId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().levelId == levelId &&
+                         incoming().keys().hasAll([
+                           'userId', 'levelId', 'worldIndex', 'levelNumber',
+                           'completed', 'stars', 'bestTimeMs', 'bestScore', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'levelId', 'worldIndex', 'levelNumber',
+                           'completed', 'stars', 'bestTimeMs', 'bestScore', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidLevelProgress(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(levelId) &&
+                         isValidLevelProgress(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().levelId == existing().levelId &&
+                         incoming().worldIndex == existing().worldIndex &&
+                         incoming().levelNumber == existing().levelNumber &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'completed', 'stars', 'bestTimeMs', 'bestScore', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(levelId);
+      }
+
+      match /achievements/{achievementId} {
+        allow get: if isOwner(userId) && isValidId(achievementId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(achievementId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().achievementId == achievementId &&
+                         incoming().keys().hasAll([
+                           'userId', 'achievementId', 'unlocked', 'claimed', 'progress', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'achievementId', 'unlocked', 'claimed', 'progress', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidAchievementProgress(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(achievementId) &&
+                         isValidAchievementProgress(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().achievementId == existing().achievementId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'unlocked', 'claimed', 'progress', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(achievementId);
+      }
+    }
+  }
+}

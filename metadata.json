@@ -1,0 +1,6 @@
+{
+  "name": "Neon Rider",
+  "description": "Futuristic 2D neon motorcycle stunt arcade racing game with 50 levels across 5 worlds, 12 unlockable motorcycles, physics stunts, and multiple game modes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
